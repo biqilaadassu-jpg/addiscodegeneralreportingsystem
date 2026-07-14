@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="am">
+ <head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260714-05-1435aa9"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>የአዲስ አበባ ደንብ ማስከበር ሪፖርት</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'DM Sans', sans-serif; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeIn 0.4s ease-out forwards; }
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.3s ease-out; }
+    .tab-btn.active { background: #1e40af; color: #fff; }
+    input[type="number"] { width: 80px; }
+    @media print { .no-print { display: none !important; } }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center; }
+    th { background: #1e3a5f; color: #fff; font-weight: 600; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #16a34a; color: #fff; padding: 12px 20px; border-radius: 8px; animation: fadeIn 0.3s ease-out; z-index: 999; }
+    .toast.error { background: #dc2626; }
+    .chart-container { opacity: 0; animation: fadeIn 0.6s ease-out forwards; }
+    .chart-container:nth-child(2) { animation-delay: 0.1s; }
+    .chart-container:nth-child(3) { animation-delay: 0.2s; }
+    .chart-container:nth-child(4) { animation-delay: 0.3s; }
+    .chart-wrapper { position: relative; height: 320px; }
+    .report-table th { background: #1e3a5f; color: #fff; }
+    .report-table td, .report-table th { padding: 6px 10px; border: 1px solid #cbd5e1; }
+  </style>
+  <script src="/_sdk/0179d719c431a79e.data_sdk.js" integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="></script>
+  <script src="/_sdk/719055fef2a85d14.editing_sdk.js" integrity="sha512-kFqrdGgIiTOsu307feB5Cy3JVP9IayftsmCIZ0csxYBGuBmJQPhyvcnmKR8F0fTW97h5s1gAvz3SumI8zJ6OxQ=="></script>
+  <script src="/_sdk/9432170dbd2ae0df.resizing_sdk.js" type="text/javascript" integrity="sha512-FeT+58sb1f9ejWPWFjCbJvTT+SDwGV+ngrHUnlO7TWEOoqwOLj6p256kO3vOL7DIWl1cIgrobiof8v2bOigwPg=="></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen w-full">
+  <header class="no-print bg-white shadow-md py-3">
+   <div class="flex flex-col items-center">
+    <img data-template-id="logo-img" class="canva-image w-20 h-20 object-contain" loading="lazy">
+    <h1 data-template-id="main-title" class="canva-text text-center font-bold mt-2"></h1>
+    <p data-template-id="sub-title" class="canva-text text-center"></p>
+   </div>
+  </header>
+  <nav class="no-print sticky top-0 bg-white z-50 shadow-sm px-4 py-2 overflow-x-auto">
+   <div class="flex gap-2 justify-center flex-wrap">
+    <button class="tab-btn active px-3 py-1.5 rounded-lg text-sm font-medium transition-all" data-view="dashboard" data-template-id="tab-dashboard" onclick="showView('dashboard')"></button> <button class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 transition-all" data-view="daily" data-template-id="tab-daily" onclick="showView('daily')"></button> <button class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 transition-all" data-view="reports" data-template-id="tab-reports" onclick="showView('reports')"></button>
+   </div>
+  </nav>
+  <main class="max-w-7xl mx-auto p-4">
+   <!-- Dashboard -->
+   <section id="view-dashboard" class="view-section active">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+     <div data-template-id="stat-card-1" class="canva-card p-4 rounded-xl shadow animate-in">
+      <p data-template-id="stat-label-1" class="canva-text text-sm"></p>
+      <p id="stat-total-reports" class="text-2xl font-bold text-blue-900">0</p>
+     </div>
+     <div data-template-id="stat-card-2" class="canva-card p-4 rounded-xl shadow animate-in" style="animation-delay:0.1s">
+      <p data-template-id="stat-label-2" class="canva-text text-sm"></p>
+      <p id="stat-total-income" class="text-2xl font-bold text-green-800">0</p>
+     </div>
+     <div data-template-id="stat-card-3" class="canva-card p-4 rounded-xl shadow animate-in" style="animation-delay:0.2s">
+      <p data-template-id="stat-label-3" class="canva-text text-sm"></p>
+      <p id="stat-total-actions" class="text-2xl font-bold text-red-800">0</p>
+     </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+     <div class="chart-container bg-white rounded-xl shadow p-4">
+      <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-5 h-5"></i> ገቢ በክፍለ ከተማ</h3>
+      <div class="chart-wrapper">
+       <canvas id="chart-income"></canvas>
+      </div>
+     </div>
+     <div class="chart-container bg-white rounded-xl shadow p-4">
+      <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2"><i data-lucide="activity" class="w-5 h-5"></i> እርምጃ በክፍለ ከተማ</h3>
+      <div class="chart-wrapper">
+       <canvas id="chart-actions"></canvas>
+      </div>
+     </div>
+     <div class="chart-container bg-white rounded-xl shadow p-4">
+      <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2"><i data-lucide="users" class="w-5 h-5"></i> ግንዛቤ ስራ</h3>
+      <div class="chart-wrapper">
+       <canvas id="chart-awareness"></canvas>
+      </div>
+     </div>
+     <div class="chart-container bg-white rounded-xl shadow p-4">
+      <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2"><i data-lucide="pie-chart" class="w-5 h-5"></i> ገቢ ያልተደረገ</h3>
+      <div class="chart-wrapper">
+       <canvas id="chart-undeposited"></canvas>
+      </div>
+     </div>
+    </div>
+    <div data-template-id="recent-section" class="canva-section bg-white rounded-xl shadow p-4">
+     <h3 data-template-id="recent-title" class="canva-text font-semibold mb-3"></h3>
+     <div id="recent-list" class="space-y-2">
+      <p data-template-id="no-data-msg" class="canva-text text-gray-400 text-center py-6"></p>
+     </div>
+    </div><!-- Edit/Delete Modal -->
+    <div id="edit-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[999]">
+     <div class="bg-white rounded-xl shadow-lg p-6 max-w-md w-11/12">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">ሪፖርት ያርትዑ</h2>
+      <form id="edit-form" class="space-y-3" onsubmit="handleEditSubmit(event)">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">ቀን</label> <input type="date" id="edit-date" class="w-full border rounded-lg px-3 py-2" required>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">ክፍለ ከተማ</label> <select id="edit-subcity" class="w-full border rounded-lg px-3 py-2" required> <option value="">-- ምረጥ --</option> <option>ለሚ ኩራ</option><option>ቦሌ</option><option>አዲስ ከተማ</option><option>አቃቂ ቃሊቲ</option><option>ንፋስ ስልክ ላፍቶ</option><option>ኮልፌ ቀራኒዮ</option><option>ጉለሌ</option><option>ልደታ</option><option>ቂርቆስ</option><option>የካ</option><option>አራዳ</option> </select>
+       </div>
+       <p class="text-sm text-gray-600 text-center">ሁሉም ሰንጠረዦች ታዩ ይሆናል</p>
+       <div class="flex gap-3"><button type="button" onclick="closeEditModal()" class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300">ይቅር</button> <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">ያድሱ</button>
+       </div>
+      </form>
+     </div>
+    </div><!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[999]">
+     <div class="bg-white rounded-xl shadow-lg p-6 max-w-md w-11/12">
+      <h2 class="text-xl font-bold text-gray-900 mb-2">ሪፖርት ይሰርዙ?</h2>
+      <p class="text-gray-600 mb-4">ይህ ድርጊት ተመልሶ ሊወሰድ አይችልም።</p>
+      <div class="flex gap-3"><button onclick="closeDeleteModal()" class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300">ይቅር</button> <button onclick="confirmDelete()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700">ደል</button>
+      </div>
+     </div>
+    </div>
+   </section><!-- Daily Report Form -->
+   <section id="view-daily" class="view-section">
+    <form id="daily-form" class="space-y-6" onsubmit="handleSubmit(event)">
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-xl shadow">
+      <div><label data-template-id="lbl-date" class="canva-text block text-sm font-medium mb-1" for="f-date"></label><input type="date" id="f-date" class="w-full border rounded-lg px-3 py-2" required>
+      </div>
+      <div><label data-template-id="lbl-subcity" class="canva-text block text-sm font-medium mb-1" for="f-subcity"></label><select id="f-subcity" class="w-full border rounded-lg px-3 py-2" required><option value="">-- ምረጥ --</option><option>ለሚ ኩራ</option><option>ቦሌ</option><option>አዲስ ከተማ</option><option>አቃቂ ቃሊቲ</option><option>ንፋስ ስልክ ላፍቶ</option><option>ኮልፌ ቀራኒዮ</option><option>ጉለሌ</option><option>ልደታ</option><option>ቂርቆስ</option><option>የካ</option><option>አራዳ</option></select>
+      </div>
+     </div><!-- Table 1: Financial -->
+     <div class="bg-white p-4 rounded-xl shadow animate-in">
+      <h3 data-template-id="t1-title" class="canva-text font-bold mb-3"></h3>
+      <div class="overflow-x-auto">
+       <table>
+        <thead>
+         <tr>
+          <th rowspan="2">ዝርዝር</th>
+          <th colspan="4">የተጣለ ቅጣት / ገቢ</th>
+         </tr>
+         <tr>
+          <th>በ150</th>
+          <th>በ167</th>
+          <th>በ180</th>
+          <th>ድምር</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td class="text-left font-medium">ከጨረታ ሽያጭ የተገኘ ገንዘብ</td>
+          <td colspan="4"><input type="number" id="f-auction" class="border rounded px-1 py-0.5 w-full" value="0"></td>
+         </tr>
+         <tr>
+          <td class="text-left font-medium">የተጣለ ቅጣት መጠን</td>
+          <td><input type="number" id="f-p150" class="border rounded px-1 py-0.5" value="0" oninput="calcTable1()"></td>
+          <td><input type="number" id="f-p167" class="border rounded px-1 py-0.5" value="0" oninput="calcTable1()"></td>
+          <td><input type="number" id="f-p180" class="border rounded px-1 py-0.5" value="0" oninput="calcTable1()"></td>
+          <td id="t1-penalty-sum" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left font-medium">ጠቅላላ የተሰበሰበ ገንዘብ</td>
+          <td colspan="4" id="t1-total-collected" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left font-medium">ፋይናንስ ገቢ ያልተደረገ</td>
+          <td><input type="number" id="f-u150" class="border rounded px-1 py-0.5" value="0" oninput="calcTable1()"></td>
+          <td><input type="number" id="f-u167" class="border rounded px-1 py-0.5" value="0" oninput="calcTable1()"></td>
+          <td><input type="number" id="f-u180" class="border rounded px-1 py-0.5" value="0" oninput="calcTable1()"></td>
+          <td id="t1-undeposited-sum" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left font-medium">ወደ ፋይናንስ ገቢ የተደረገ</td>
+          <td colspan="4" id="t1-deposited" class="font-bold">0</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div><!-- Table 2: Violators -->
+     <div class="bg-white p-4 rounded-xl shadow animate-in" style="animation-delay:0.1s">
+      <h3 data-template-id="t2-title" class="canva-text font-bold mb-3"></h3>
+      <div class="overflow-x-auto">
+       <table>
+        <thead>
+         <tr>
+          <th rowspan="2">ዝርዝር</th>
+          <th colspan="4">ብዛት</th>
+         </tr>
+         <tr>
+          <th>በ150</th>
+          <th>በ167</th>
+          <th>በ180</th>
+          <th>ድምር</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td class="text-left font-medium">ድርጅት ብዛት</td>
+          <td><input type="number" id="f-org150" class="border rounded px-1 py-0.5" value="0" oninput="calcTable2()"></td>
+          <td><input type="number" id="f-org167" class="border rounded px-1 py-0.5" value="0" oninput="calcTable2()"></td>
+          <td><input type="number" id="f-org180" class="border rounded px-1 py-0.5" value="0" oninput="calcTable2()"></td>
+          <td id="t2-org-sum" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left font-medium">ግለሰብ ብዛት</td>
+          <td><input type="number" id="f-ind150" class="border rounded px-1 py-0.5" value="0" oninput="calcTable2()"></td>
+          <td><input type="number" id="f-ind167" class="border rounded px-1 py-0.5" value="0" oninput="calcTable2()"></td>
+          <td><input type="number" id="f-ind180" class="border rounded px-1 py-0.5" value="0" oninput="calcTable2()"></td>
+          <td id="t2-ind-sum" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left font-medium">ጠቅላላ ድምር</td>
+          <td colspan="4" id="t2-grand" class="font-bold">0</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div><!-- Table 3: Awareness -->
+     <div class="bg-white p-4 rounded-xl shadow animate-in" style="animation-delay:0.2s">
+      <h3 data-template-id="t3-title" class="canva-text font-bold mb-3"></h3>
+      <div class="overflow-x-auto">
+       <table>
+        <thead>
+         <tr>
+          <th>ዘዴ</th>
+          <th>ሴ</th>
+          <th>ወ</th>
+          <th>ድምር</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td class="text-left">በቤት ለቤት/ቡና ጠጡ</td>
+          <td><input type="number" id="f-ah-f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td><input type="number" id="f-ah-m" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td id="t3-ah-s" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left">በት/ት ቤት</td>
+          <td><input type="number" id="f-as-f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td><input type="number" id="f-as-m" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td id="t3-as-s" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left">በብሎክ አደረጃጀት</td>
+          <td><input type="number" id="f-ab-f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td><input type="number" id="f-ab-m" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td id="t3-ab-s" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left">በመድረክ/ንቅናቄ</td>
+          <td><input type="number" id="f-af-f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td><input type="number" id="f-af-m" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td id="t3-af-s" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left">በሞንታርቦ</td>
+          <td><input type="number" id="f-am-f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td><input type="number" id="f-am-m" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td id="t3-am-s" class="font-bold">0</td>
+         </tr>
+         <tr>
+          <td class="text-left">በብሮሸር/በራሪ ወረቀት</td>
+          <td><input type="number" id="f-abr-f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td><input type="number" id="f-abr-m" class="border rounded px-1 py-0.5" value="0" oninput="calcTable3()"></td>
+          <td id="t3-abr-s" class="font-bold">0</td>
+         </tr>
+         <tr class="bg-blue-50 font-bold">
+          <td class="text-left">ድምር</td>
+          <td id="t3-tf">0</td>
+          <td id="t3-tm">0</td>
+          <td id="t3-ts">0</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div><!-- Table 4: Enforcement -->
+     <div class="bg-white p-4 rounded-xl shadow animate-in" style="animation-delay:0.3s">
+      <h3 data-template-id="t4-title" class="canva-text font-bold mb-3"></h3>
+      <div class="overflow-x-auto">
+       <table>
+        <thead>
+         <tr>
+          <th>ህገ-ወጥ ድርጊት</th>
+          <th>ብዛት</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td class="text-left">ህገ-ወጥ መሬት ወረራ</td>
+          <td><input type="number" id="f-e1" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left">ህገ-ወጥ መሬት ማስፋፋት</td>
+          <td><input type="number" id="f-e2" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ህገ-ወጥ አጥር</td>
+          <td><input type="number" id="f-e3a" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ህገ-ወጥ ቤት</td>
+          <td><input type="number" id="f-e3b" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ህገ-ወጥ ሸራ ቤት</td>
+          <td><input type="number" id="f-e3c" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ህገ-ወጥ ጎዳና ንግድ</td>
+          <td><input type="number" id="f-e4a" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ህገ-ወጥ በረንዳ ንግድ</td>
+          <td><input type="number" id="f-e4b" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left">ህገ-ወጥ ደረቅ/ፍሳሽ ቆሻሻ</td>
+          <td><input type="number" id="f-e5" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left">ህገ-ወጥ እንስሳት እርድ/ዝውውር</td>
+          <td><input type="number" id="f-e6" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left">ህገ-ወጥ መንገድ አጠቃቀም</td>
+          <td><input type="number" id="f-e7" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left">ህገ-ወጥ ማስታወቂያ</td>
+          <td><input type="number" id="f-e8" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ሺሻ ቤት</td>
+          <td><input type="number" id="f-e9a" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ጫት መቃም</td>
+          <td><input type="number" id="f-e9b" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ጫት ማስቃም</td>
+          <td><input type="number" id="f-e9c" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- መጠጥ ቤት</td>
+          <td><input type="number" id="f-e9d" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ቁማር ቤት</td>
+          <td><input type="number" id="f-e9e" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr>
+          <td class="text-left pl-4">- ህገ-ወጥ ማሳጅ ቤት</td>
+          <td><input type="number" id="f-e9f" class="border rounded px-1 py-0.5" value="0" oninput="calcTable4()"></td>
+         </tr>
+         <tr class="bg-blue-50 font-bold">
+          <td class="text-left">ጠቅላላ ድምር</td>
+          <td id="t4-total">0</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+     <div class="flex gap-3">
+      <button data-template-id="save-btn" type="submit" class="canva-button px-6 py-3 rounded-xl font-semibold shadow-lg transition-transform hover:scale-105"></button> <button data-template-id="reset-btn" type="reset" class="canva-button px-6 py-3 rounded-xl font-semibold"></button>
+     </div>
+     <div id="form-loading" class="hidden text-blue-700 font-medium"><i data-lucide="loader" class="inline animate-spin w-5 h-5"></i> በማስቀመጥ ላይ...
+     </div>
+     <div id="limit-warning" class="hidden bg-red-100 text-red-800 p-3 rounded-lg font-medium">
+      ከ999 በላይ ሪፖርት ማስቀመጥ አይቻልም።
+     </div>
+    </form>
+   </section><!-- Reports View - Table Format -->
+   <section id="view-reports" class="view-section">
+    <div class="flex gap-2 mb-4 flex-wrap no-print">
+     <select id="report-filter-type" class="border rounded-lg px-3 py-2" onchange="generateTableReport()"> <option value="all">ሁሉም</option> <option value="daily">ዕለታዊ</option> <option value="weekly">ሳምንታዊ</option> <option value="monthly">ወርሃዊ</option> <option value="quarterly">ሩብ ዓመት</option> <option value="annual">ዓመታዊ</option> </select> <select id="report-filter-subcity" class="border rounded-lg px-3 py-2" onchange="generateTableReport()"> <option value="all">ሁሉም ክፍለ ከተማ</option> <option>ለሚ ኩራ</option><option>ቦሌ</option><option>አዲስ ከተማ</option><option>አቃቂ ቃሊቲ</option><option>ንፋስ ስልክ ላፍቶ</option><option>ኮልፌ ቀራኒዮ</option><option>ጉለሌ</option><option>ልደታ</option><option>ቂርቆስ</option><option>የካ</option><option>አራዳ</option> </select> <button onclick="window.print()" class="bg-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-900 transition"><i data-lucide="printer" class="w-4 h-4"></i> Print / PDF</button>
+    </div>
+    <div id="report-tables" class="space-y-6"></div>
+   </section>
+  </main>
+  <div id="toast-container"></div>
+  <script>
+    let allData = [];
+    let currentRecordCount = 0;
+    let charts = {};
+    let editingRecord = null;
+    let deletingRecord = null;
+    const SUB_CITIES = ['ለሚ ኩራ','ቦሌ','አዲስ ከተማ','አቃቂ ቃሊቲ','ንፋስ ስልክ ላፍቶ','ኮልፌ ቀራኒዮ','ጉለሌ','ልደታ','ቂርቆስ','የካ','አራዳ'];
+    const COLORS = ['#1e40af','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#7c2d12','#4f46e5','#64748b','#6b21a8','#a16207'];
+    const ENF_FIELDS = ['illegal_land_invasion','illegal_land_expansion','illegal_fence','illegal_house','illegal_tent','illegal_street_trade','illegal_veranda_trade','illegal_waste','illegal_animal','illegal_road_use','illegal_advertisement','shisha_house','chat_chewing','chat_selling','liquor_house','gambling_house','illegal_massage'];
+    const AWARENESS_FIELDS = ['awareness_house_female','awareness_house_male','awareness_school_female','awareness_school_male','awareness_block_female','awareness_block_male','awareness_forum_female','awareness_forum_male','awareness_monitor_female','awareness_monitor_male','awareness_brochure_female','awareness_brochure_male'];
+
+    function showView(name) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === name);
+        if (!b.classList.contains('active')) b.classList.add('bg-gray-100'); else b.classList.remove('bg-gray-100');
+      });
+      if (name === 'dashboard') setTimeout(renderCharts, 100);
+      if (name === 'reports') generateTableReport();
+    }
+
+    function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function calcTable1() {
+      const ps = val('f-p150') + val('f-p167') + val('f-p180');
+      document.getElementById('t1-penalty-sum').textContent = ps.toLocaleString();
+      const total = val('f-auction') + ps;
+      document.getElementById('t1-total-collected').textContent = total.toLocaleString();
+      const us = val('f-u150') + val('f-u167') + val('f-u180');
+      document.getElementById('t1-undeposited-sum').textContent = us.toLocaleString();
+      document.getElementById('t1-deposited').textContent = (total - us).toLocaleString();
+    }
+
+    function calcTable2() {
+      const os = val('f-org150') + val('f-org167') + val('f-org180');
+      const is2 = val('f-ind150') + val('f-ind167') + val('f-ind180');
+      document.getElementById('t2-org-sum').textContent = os;
+      document.getElementById('t2-ind-sum').textContent = is2;
+      document.getElementById('t2-grand').textContent = os + is2;
+    }
+
+    function calcTable3() {
+      const pairs = [['ah','f-ah-f','f-ah-m'],['as','f-as-f','f-as-m'],['ab','f-ab-f','f-ab-m'],['af','f-af-f','f-af-m'],['am','f-am-f','f-am-m'],['abr','f-abr-f','f-abr-m']];
+      let tf=0, tm=0;
+      pairs.forEach(([k,fid,mid]) => { const f=val(fid), m=val(mid); document.getElementById('t3-'+k+'-s').textContent=f+m; tf+=f; tm+=m; });
+      document.getElementById('t3-tf').textContent=tf;
+      document.getElementById('t3-tm').textContent=tm;
+      document.getElementById('t3-ts').textContent=tf+tm;
+    }
+
+    function calcTable4() {
+      const ids = ['f-e1','f-e2','f-e3a','f-e3b','f-e3c','f-e4a','f-e4b','f-e5','f-e6','f-e7','f-e8','f-e9a','f-e9b','f-e9c','f-e9d','f-e9e','f-e9f'];
+      let t=0; ids.forEach(id => t+=val(id));
+      document.getElementById('t4-total').textContent=t;
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      if (currentRecordCount >= 999) { document.getElementById('limit-warning').classList.remove('hidden'); return; }
+      const loading = document.getElementById('form-loading');
+      loading.classList.remove('hidden');
+      document.querySelector('[data-template-id="save-btn"]').disabled = true;
+
+      const record = {
+        report_date: document.getElementById('f-date').value,
+        sub_city: document.getElementById('f-subcity').value,
+        report_type: 'daily',
+        auction_income: val('f-auction'),
+        penalty_150: val('f-p150'), penalty_167: val('f-p167'), penalty_180: val('f-p180'),
+        undeposited_150: val('f-u150'), undeposited_167: val('f-u167'), undeposited_180: val('f-u180'),
+        org_count_150: val('f-org150'), org_count_167: val('f-org167'), org_count_180: val('f-org180'),
+        individual_count_150: val('f-ind150'), individual_count_167: val('f-ind167'), individual_count_180: val('f-ind180'),
+        awareness_house_female: val('f-ah-f'), awareness_house_male: val('f-ah-m'),
+        awareness_school_female: val('f-as-f'), awareness_school_male: val('f-as-m'),
+        awareness_block_female: val('f-ab-f'), awareness_block_male: val('f-ab-m'),
+        awareness_forum_female: val('f-af-f'), awareness_forum_male: val('f-af-m'),
+        awareness_monitor_female: val('f-am-f'), awareness_monitor_male: val('f-am-m'),
+        awareness_brochure_female: val('f-abr-f'), awareness_brochure_male: val('f-abr-m'),
+        illegal_land_invasion: val('f-e1'), illegal_land_expansion: val('f-e2'),
+        illegal_fence: val('f-e3a'), illegal_house: val('f-e3b'), illegal_tent: val('f-e3c'),
+        illegal_street_trade: val('f-e4a'), illegal_veranda_trade: val('f-e4b'),
+        illegal_waste: val('f-e5'), illegal_animal: val('f-e6'),
+        illegal_road_use: val('f-e7'), illegal_advertisement: val('f-e8'),
+        shisha_house: val('f-e9a'), chat_chewing: val('f-e9b'), chat_selling: val('f-e9c'),
+        liquor_house: val('f-e9d'), gambling_house: val('f-e9e'), illegal_massage: val('f-e9f')
+      };
+
+      const result = await window.dataSdk.create(record);
+      loading.classList.add('hidden');
+      document.querySelector('[data-template-id="save-btn"]').disabled = false;
+      if (result.isOk) { showToast('ሪፖርቱ በተሳካ ሁኔታ ተቀምጧል!'); document.getElementById('daily-form').reset(); document.getElementById('f-date').value = new Date().toISOString().split('T')[0]; }
+      else showToast('ስህተት ተከስቷል!', true);
+    }
+
+    // Generate table-based report
+    function generateTableReport() {
+      const filterType = document.getElementById('report-filter-type').value;
+      const filterSC = document.getElementById('report-filter-subcity').value;
+      let filtered = allData.filter(r => r.report_type === 'daily');
+      if (filterType !== 'all' && filterType !== 'daily') filtered = allData.filter(r => r.report_type === filterType);
+      if (filterSC !== 'all') filtered = filtered.filter(r => r.sub_city === filterSC);
+      const sorted = [...filtered].sort((a,b) => (b.report_date||'').localeCompare(a.report_date||''));
+
+      const container = document.getElementById('report-tables');
+      if (sorted.length === 0) { container.innerHTML = '<p class="text-gray-500 text-center py-8">ሪፖርት አልተገኘም</p>'; return; }
+
+      // Aggregate totals
+      const totals = { auction_income:0, penalty_150:0, penalty_167:0, penalty_180:0, undeposited_150:0, undeposited_167:0, undeposited_180:0, org_count_150:0, org_count_167:0, org_count_180:0, individual_count_150:0, individual_count_167:0, individual_count_180:0 };
+      const awTotals = {}; AWARENESS_FIELDS.forEach(f => awTotals[f]=0);
+      const enfTotals = {}; ENF_FIELDS.forEach(f => enfTotals[f]=0);
+      sorted.forEach(r => {
+        Object.keys(totals).forEach(k => totals[k] += Number(r[k])||0);
+        AWARENESS_FIELDS.forEach(f => awTotals[f] += Number(r[f])||0);
+        ENF_FIELDS.forEach(f => enfTotals[f] += Number(r[f])||0);
+      });
+
+      const penaltyTotal = totals.penalty_150 + totals.penalty_167 + totals.penalty_180;
+      const totalCollected = totals.auction_income + penaltyTotal;
+      const undepTotal = totals.undeposited_150 + totals.undeposited_167 + totals.undeposited_180;
+
+      let html = `<div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+        <h3 class="font-bold text-lg mb-3 text-blue-900">ሠንጠረዥ 1: የፋይናንስ ሪፖርት (${sorted.length} ሪፖርቶች)</h3>
+        <table class="report-table">
+          <thead><tr><th>ዝርዝር</th><th>በ150</th><th>በ167</th><th>በ180</th><th>ድምር</th></tr></thead>
+          <tbody>
+            <tr><td class="text-left">ከጨረታ ሽያጭ</td><td colspan="3">-</td><td class="font-bold">${totals.auction_income.toLocaleString()}</td></tr>
+            <tr><td class="text-left">የተጣለ ቅጣት</td><td>${totals.penalty_150.toLocaleString()}</td><td>${totals.penalty_167.toLocaleString()}</td><td>${totals.penalty_180.toLocaleString()}</td><td class="font-bold">${penaltyTotal.toLocaleString()}</td></tr>
+            <tr><td class="text-left">ጠቅላላ የተሰበሰበ</td><td colspan="3">-</td><td class="font-bold">${totalCollected.toLocaleString()}</td></tr>
+            <tr><td class="text-left">ገቢ ያልተደረገ</td><td>${totals.undeposited_150.toLocaleString()}</td><td>${totals.undeposited_167.toLocaleString()}</td><td>${totals.undeposited_180.toLocaleString()}</td><td class="font-bold">${undepTotal.toLocaleString()}</td></tr>
+            <tr><td class="text-left">ገቢ የተደረገ</td><td colspan="3">-</td><td class="font-bold">${(totalCollected - undepTotal).toLocaleString()}</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+
+      // Table 2
+      const orgTotal = totals.org_count_150+totals.org_count_167+totals.org_count_180;
+      const indTotal = totals.individual_count_150+totals.individual_count_167+totals.individual_count_180;
+      html += `<div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+        <h3 class="font-bold text-lg mb-3 text-blue-900">ሠንጠረዥ 2: ደንብ የተላለፉ</h3>
+        <table class="report-table">
+          <thead><tr><th>ዝርዝር</th><th>በ150</th><th>በ167</th><th>በ180</th><th>ድምር</th></tr></thead>
+          <tbody>
+            <tr><td class="text-left">ድርጅት</td><td>${totals.org_count_150}</td><td>${totals.org_count_167}</td><td>${totals.org_count_180}</td><td class="font-bold">${orgTotal}</td></tr>
+            <tr><td class="text-left">ግለሰብ</td><td>${totals.individual_count_150}</td><td>${totals.individual_count_167}</td><td>${totals.individual_count_180}</td><td class="font-bold">${indTotal}</td></tr>
+            <tr class="bg-blue-50 font-bold"><td class="text-left">ጠቅላላ</td><td colspan="3">-</td><td>${orgTotal+indTotal}</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+
+      // Table 3 - Awareness
+      const awLabels = ['በቤት ለቤት','በት/ት ቤት','በብሎክ','በመድረክ','በሞንታርቦ','በብሮሸር'];
+      const awPairs = [['awareness_house_female','awareness_house_male'],['awareness_school_female','awareness_school_male'],['awareness_block_female','awareness_block_male'],['awareness_forum_female','awareness_forum_male'],['awareness_monitor_female','awareness_monitor_male'],['awareness_brochure_female','awareness_brochure_male']];
+      let awRows = '', totalF=0, totalM=0;
+      awPairs.forEach(([ff,mf], i) => {
+        const f=awTotals[ff], m=awTotals[mf];
+        totalF+=f; totalM+=m;
+        awRows += `<tr><td class="text-left">${awLabels[i]}</td><td>${f}</td><td>${m}</td><td class="font-bold">${f+m}</td></tr>`;
+      });
+      html += `<div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+        <h3 class="font-bold text-lg mb-3 text-blue-900">ሠንጠረዥ 3: ግንዛቤ ስራ</h3>
+        <table class="report-table">
+          <thead><tr><th>ዘዴ</th><th>ሴ</th><th>ወ</th><th>ድምር</th></tr></thead>
+          <tbody>${awRows}<tr class="bg-blue-50 font-bold"><td class="text-left">ድምር</td><td>${totalF}</td><td>${totalM}</td><td>${totalF+totalM}</td></tr></tbody>
+        </table>
+      </div>`;
+
+      // Table 4 - Enforcement
+      const enfLabels = ['መሬት ወረራ','መሬት ማስፋፋት','ህገ-ወጥ አጥር','ህገ-ወጥ ቤት','ህገ-ወጥ ሸራ ቤት','ጎዳና ንግድ','በረንዳ ንግድ','ቆሻሻ','እንስሳት','መንገድ አጠቃቀም','ማስታወቂያ','ሺሻ ቤት','ጫት መቃም','ጫት ማስቃም','መጠጥ ቤት','ቁማር ቤት','ማሳጅ ቤት'];
+      let enfRows = '', enfTotal = 0;
+      ENF_FIELDS.forEach((f,i) => { const v=enfTotals[f]; enfTotal+=v; enfRows += `<tr><td class="text-left">${enfLabels[i]}</td><td>${v}</td></tr>`; });
+      html += `<div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+        <h3 class="font-bold text-lg mb-3 text-blue-900">ሠንጠረዥ 4: ክትትልና እርምጃ</h3>
+        <table class="report-table">
+          <thead><tr><th>ህገ-ወጥ ድርጊት</th><th>ብዛት</th></tr></thead>
+          <tbody>${enfRows}<tr class="bg-blue-50 font-bold"><td class="text-left">ጠቅላላ ድምር</td><td>${enfTotal}</td></tr></tbody>
+        </table>
+      </div>`;
+
+      // Detail table per record
+      html += `<div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+        <h3 class="font-bold text-lg mb-3 text-blue-900">ዝርዝር ሪፖርቶች</h3>
+        <table class="report-table text-xs">
+          <thead><tr><th>ቀን</th><th>ክ/ከተማ</th><th>ገቢ</th><th>ግንዛቤ</th><th>እርምጃ</th></tr></thead>
+          <tbody>${sorted.slice(0,50).map(r => {
+            const income = (Number(r.auction_income)||0)+(Number(r.penalty_150)||0)+(Number(r.penalty_167)||0)+(Number(r.penalty_180)||0);
+            const aw = AWARENESS_FIELDS.reduce((s,f)=>s+(Number(r[f])||0),0);
+            const enf = ENF_FIELDS.reduce((s,f)=>s+(Number(r[f])||0),0);
+            return `<tr><td>${r.report_date}</td><td>${r.sub_city}</td><td>${income.toLocaleString()}</td><td>${aw}</td><td>${enf}</td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>`;
+
+      container.innerHTML = html;
+    }
+
+    // Charts
+    function aggregateBySubCity() {
+      const dailies = allData.filter(r => r.report_type === 'daily');
+      const agg = {};
+      SUB_CITIES.forEach(sc => { agg[sc] = { income:0, actions:0, awareness:0, undeposited:0 }; });
+      dailies.forEach(r => {
+        if (!agg[r.sub_city]) return;
+        agg[r.sub_city].income += (Number(r.auction_income)||0)+(Number(r.penalty_150)||0)+(Number(r.penalty_167)||0)+(Number(r.penalty_180)||0);
+        agg[r.sub_city].actions += ENF_FIELDS.reduce((s,f)=>s+(Number(r[f])||0),0);
+        agg[r.sub_city].awareness += AWARENESS_FIELDS.reduce((s,f)=>s+(Number(r[f])||0),0);
+        agg[r.sub_city].undeposited += (Number(r.undeposited_150)||0)+(Number(r.undeposited_167)||0)+(Number(r.undeposited_180)||0);
+      });
+      return agg;
+    }
+
+    function renderCharts() {
+      const agg = aggregateBySubCity();
+      const labels = Object.keys(agg);
+      const makeChart = (id, type, label, data, opts={}) => {
+        if (charts[id]) charts[id].destroy();
+        charts[id] = new Chart(document.getElementById(id), { type, data: { labels, datasets: [{ label, data, backgroundColor: COLORS.slice(0,labels.length), borderColor: type==='line'?'#1e40af':COLORS.slice(0,labels.length), borderWidth: type==='line'?3:1, borderRadius:4, fill: type==='line', tension:0.4, pointRadius:5, pointBackgroundColor:'#1e40af', ...opts }] }, options: { responsive:true, maintainAspectRatio:false, animation:{duration:800}, plugins:{legend:{position:'top'}}, scales: type==='doughnut'?{}:{y:{beginAtZero:true}} } });
+      };
+      makeChart('chart-income','bar','ገቢ (ብር)',labels.map(s=>agg[s].income));
+      makeChart('chart-actions','bar','እርምጃ',labels.map(s=>agg[s].actions));
+      makeChart('chart-awareness','line','ግንዛቤ',labels.map(s=>agg[s].awareness),{backgroundColor:'#1e40af20'});
+      makeChart('chart-undeposited','doughnut','ገቢ ያልተደረገ',labels.map(s=>agg[s].undeposited));
+    }
+
+    function updateDashboard() {
+      const dailies = allData.filter(r => r.report_type === 'daily');
+      document.getElementById('stat-total-reports').textContent = dailies.length;
+      const totalIncome = dailies.reduce((s,r) => s+(Number(r.auction_income)||0)+(Number(r.penalty_150)||0)+(Number(r.penalty_167)||0)+(Number(r.penalty_180)||0),0);
+      document.getElementById('stat-total-income').textContent = totalIncome.toLocaleString() + ' ብር';
+      const totalActions = dailies.reduce((s,r) => s+ENF_FIELDS.reduce((a,f)=>a+(Number(r[f])||0),0),0);
+      document.getElementById('stat-total-actions').textContent = totalActions.toLocaleString();
+
+      const recent = document.getElementById('recent-list');
+      const noMsg = document.querySelector('[data-template-id="no-data-msg"]');
+      if (dailies.length === 0) { noMsg.style.display=''; recent.innerHTML=''; recent.appendChild(noMsg); return; }
+      noMsg.style.display='none';
+      const sorted = [...dailies].sort((a,b)=>(b.report_date||'').localeCompare(a.report_date||'')).slice(0,5);
+      const existing = new Map([...recent.querySelectorAll('.recent-item')].map(el=>[el.dataset.id,el]));
+      sorted.forEach(r => {
+        const id = r.__backendId;
+        if (existing.has(id)) { existing.delete(id); return; }
+        const div = document.createElement('div');
+        div.className='recent-item flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition';
+        div.dataset.id=id;
+        div.innerHTML=`<div class="flex-1"><span class="font-medium block">${r.report_date} - ${r.sub_city}</span><span class="text-xs text-gray-500">ዕለታዊ ሪፖርት</span></div><div class="flex gap-2"><button onclick="openEditModal('${id}')" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200 transition">ያርትዩ</button><button onclick="openDeleteModal('${id}')" class="px-3 py-1 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition">ይሰርዙ</button></div>`;
+        recent.appendChild(div);
+      });
+      existing.forEach(el=>el.remove());
+    }
+
+    function showToast(msg, isError=false) {
+      const div = document.createElement('div');
+      div.className='toast'+(isError?' error':'');
+      div.textContent=msg;
+      document.getElementById('toast-container').appendChild(div);
+      setTimeout(()=>div.remove(),3000);
+    }
+
+    function openEditModal(recordId) {
+      editingRecord = allData.find(r => r.__backendId === recordId);
+      if (!editingRecord) return;
+      document.getElementById('edit-date').value = editingRecord.report_date || '';
+      document.getElementById('edit-subcity').value = editingRecord.sub_city || '';
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+      editingRecord = null;
+      document.getElementById('edit-form').reset();
+    }
+
+    async function handleEditSubmit(e) {
+      e.preventDefault();
+      if (!editingRecord) return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const updated = {
+        ...editingRecord,
+        report_date: document.getElementById('edit-date').value,
+        sub_city: document.getElementById('edit-subcity').value
+      };
+      const result = await window.dataSdk.update(updated);
+      btn.disabled = false;
+      if (result.isOk) {
+        showToast('ሪፖርቱ በተሳካ ሁኔታ ታዘበ!');
+        closeEditModal();
+      } else {
+        showToast('ስህተት ተከስቷል!', true);
+      }
+    }
+
+    function openDeleteModal(recordId) {
+      deletingRecord = allData.find(r => r.__backendId === recordId);
+      if (!deletingRecord) return;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.add('hidden');
+      deletingRecord = null;
+    }
+
+    async function confirmDelete() {
+      if (!deletingRecord) return;
+      const btn = event.target;
+      btn.disabled = true;
+      const result = await window.dataSdk.delete(deletingRecord);
+      btn.disabled = false;
+      if (result.isOk) {
+        showToast('ሪፖርቱ በተሳካ ሁኔታ ተሰርዞ!');
+        closeDeleteModal();
+      } else {
+        showToast('ስህተት ተከስቷል!', true);
+      }
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        currentRecordCount = data.length;
+        updateDashboard();
+        if (document.getElementById('view-dashboard').classList.contains('active')) renderCharts();
+        if (document.getElementById('view-reports').classList.contains('active')) generateTableReport();
+      }
+    };
+
+    (async () => {
+      const res = await window.dataSdk.init(dataHandler);
+      if (!res.isOk) showToast('የዳታ ስርዓቱ ሊጀምር አልቻለም', true);
+      document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+      lucide.createIcons();
+    })();
+  </script>
+ </body>
+</html>
